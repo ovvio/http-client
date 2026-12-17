@@ -55,6 +55,23 @@ final class Request implements RequestInterface
     private ?string $rawBody = null;
 
     /**
+     * If true, the certificate sent by other servers is verified to ensure that their common name matches the host
+     * included in the URL. This is usually combined with verify_peer to also verify the certificate authenticity.
+     *
+     * @var null|bool $verifyHost
+     */
+    private ?bool $verifyHost = null;
+
+    /**
+     * If true, the certificate sent by other servers when negotiating a TLS connection is verified for authenticity.
+     * Authenticating the certificate is not enough to be sure about the server, so you should combine this with the
+     * verify_host option.
+     *
+     * @var null|bool $verifyPeer
+     */
+    private ?bool $verifyPeer = null;
+
+    /**
      * The path of the certificate authority file that contains one or more certificates used to verify the other
      * servers' certificates.
      *
@@ -68,9 +85,9 @@ final class Request implements RequestInterface
     private ?string $caPath = null;
 
     /**
-     * @var null|array{username:string, password?: string} $authBasic HTTP Basic Authentication
+     * @var null|RequestBasicAuth $authBasic HTTP Basic Authentication
      */
-    private ?array $authBasic = null;
+    private ?RequestBasicAuth $authBasic = null;
 
     public function __construct(
         /**
@@ -92,6 +109,7 @@ final class Request implements RequestInterface
     /**
      * @see RequestInterface
      */
+    #[\NoDiscard]
     #[\Override]
     public function getUrl(): \Uri\Rfc3986\Uri
     {
@@ -101,6 +119,7 @@ final class Request implements RequestInterface
     /**
      * @see RequestInterface
      */
+    #[\NoDiscard]
     #[\Override]
     public function getMethod(): RequestMethodEnum
     {
@@ -122,6 +141,7 @@ final class Request implements RequestInterface
     /**
      * @see RequestInterface
      */
+    #[\NoDiscard]
     #[\Override]
     public function getBody(): ?array
     {
@@ -144,6 +164,7 @@ final class Request implements RequestInterface
     /**
      * @see RequestInterface
      */
+    #[\NoDiscard]
     #[\Override]
     public function getQuery(): ?array
     {
@@ -176,6 +197,7 @@ final class Request implements RequestInterface
     /**
      * @see RequestInterface
      */
+    #[\NoDiscard]
     #[\Override]
     public function getHeaders(): array
     {
@@ -198,6 +220,7 @@ final class Request implements RequestInterface
     /**
      * @see RequestInterface
      */
+    #[\NoDiscard]
     #[\Override]
     public function getTimeout(): ?int
     {
@@ -220,6 +243,7 @@ final class Request implements RequestInterface
     /**
      * @see RequestInterface
      */
+    #[\NoDiscard]
     #[\Override]
     public function getConnectionTimeout(): ?int
     {
@@ -241,10 +265,58 @@ final class Request implements RequestInterface
     /**
      * @see RequestInterface
      */
+    #[\NoDiscard]
     #[\Override]
     public function getRawBody(): ?string
     {
         return $this->rawBody;
+    }
+
+    /**
+     * If true, the certificate sent by other servers is verified to ensure that their common name matches the host
+     * included in the URL. This is usually combined with verify_peer to also verify the certificate authenticity.
+     *
+     * @param null|bool $verifyHost Verify host
+     */
+    public function setVerifyHost(?bool $verifyHost): self
+    {
+        $this->verifyHost = $verifyHost;
+
+        return $this;
+    }
+
+    /**
+     * @see RequestInterface
+     */
+    #[\NoDiscard]
+    #[\Override]
+    public function verifyHost(): ?bool
+    {
+        return $this->verifyHost;
+    }
+
+    /**
+     * If true, the certificate sent by other servers when negotiating a TLS connection is verified for authenticity.
+     * Authenticating the certificate is not enough to be sure about the server, so you should combine this with the
+     * verify_host option.
+     *
+     * @param null|bool $verifyPeer Verify peer
+     */
+    public function setVerifyPeer(?bool $verifyPeer): self
+    {
+        $this->verifyPeer = $verifyPeer;
+
+        return $this;
+    }
+
+    /**
+     * @see RequestInterface
+     */
+    #[\NoDiscard]
+    #[\Override]
+    public function verifyPeer(): ?bool
+    {
+        return $this->verifyPeer;
     }
 
     /**
@@ -292,9 +364,9 @@ final class Request implements RequestInterface
      * The username and password used to create the Authorization HTTP header used in HTTP Basic authentication.
      * The value of this option must follow the format username:password.
      *
-     * @param null|array{username:string, password?: string} $authBasic
+     * @param null|RequestBasicAuth $authBasic
      */
-    public function setAuthBasic(?array $authBasic): self
+    public function setAuthBasic(?RequestBasicAuth $authBasic): self
     {
         $this->authBasic = $authBasic;
 
@@ -304,8 +376,9 @@ final class Request implements RequestInterface
     /**
      * @see RequestInterface
      */
+    #[\NoDiscard]
     #[\Override]
-    public function getAuthBasic(): ?array
+    public function getAuthBasic(): ?RequestBasicAuth
     {
         return $this->authBasic;
     }
@@ -313,6 +386,7 @@ final class Request implements RequestInterface
     /**
      * @see RequestInterface
      */
+    #[\NoDiscard]
     #[\Override]
     public function isJson(): bool
     {

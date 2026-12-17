@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Ovvio\Component\Http\HttpClient\Request;
 
-use Ovvio\Component\Http\HttpClient\Request\Enum\RequestMethod;
 use Ovvio\Component\Http\HttpClient\Response\Enum\HttpResponseStatusCodeEnum;
 
 /**
@@ -21,9 +20,8 @@ final class RequestFactory
      * @param array<non-empty-string, string> $headers An associative array of the HTTP headers added before making the request.
      *                            This value must use the format ['header-name' => 'value0, value1, ...'].
      * @param null|int $timeout Time, in seconds, to wait for a response.
-     * @param null|array{username:string, password?: string} $authBasic The username and password used to create the
-     *                                                                  Authorization HTTP header used in
-     *                                                                  HTTP Basic authentication.
+     * @param null|RequestBasicAuth $authBasic The username and password used to create the Authorization HTTP header
+     *                                         used in HTTP Basic authentication.
      * @param null|array $query An associative array of the query string values added to the URL before making the
      *                          request. This value must use the format ['parameter-name' => parameter-value, ...].
      *
@@ -40,9 +38,11 @@ final class RequestFactory
         array $headers = [],
         ?int $timeout = null,
         ?int $connectionTimeout = null,
+        ?bool $verifyHost = null,
+        ?bool $verifyPeer = null,
         ?string $caFile = null,
         ?string $caPath = null,
-        ?array $authBasic = null,
+        ?RequestBasicAuth $authBasic = null,
         bool $isJson = false,
     ): RequestInterface {
         $request = new Request(url: $url, method: $method, isJson: $isJson);
@@ -78,14 +78,8 @@ final class RequestFactory
         }
         $request->setCaPath($caPath);
 
-        if (null !== $authBasic) {
-            if (false === isset($authBasic['username'])) {
-                throw new \Ovvio\Component\Http\HttpClient\Exception\HttpException(
-                    statusCode: HttpResponseStatusCodeEnum::Unauthorized,
-                    message: 'The required "username" parameter is missing for basic authentication'
-                );
-            }
-        }
+        $request->setVerifyHost($verifyHost);
+        $request->setVerifyPeer($verifyPeer);
         $request->setAuthBasic($authBasic);
 
         return $request;

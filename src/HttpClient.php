@@ -29,11 +29,13 @@ final class HttpClient implements HttpClientInterface
         $options = [];
         $options['headers'] = $headers;
 
-        // FIXME: Read https://symfony.com/doc/current/http_client.html#https-certificates
-        /** @see https://symfony.com/doc/current/reference/configuration/framework.html#verify-host */
-        $options['verify_host'] = false;
-        /** @see https://symfony.com/doc/current/reference/configuration/framework.html#verify-peer */
-        $options['verify_peer'] = false;
+        if (null !== $verifyHost = $request->verifyHost()) {
+            $options['verify_host'] = $verifyHost;
+        }
+
+        if (null !== $verifyPeer = $request->verifyPeer()) {
+            $options['verify_peer'] = $verifyPeer;
+        }
 
         /** @see https://symfony.com/doc/current/reference/configuration/framework.html#query */
         if (null !== $query = $request->getQuery()) {
@@ -78,9 +80,9 @@ final class HttpClient implements HttpClientInterface
 
         /** @see https://symfony.com/doc/current/reference/configuration/framework.html#auth-basic */
         if (null !== $authBasic = $request->getAuthBasic()) {
-            $authBasicOption = $authBasic['username'];
-            if (true === isset($authBasic['password'])) {
-                $authBasicOption = ':' . $authBasic['password'];
+            $authBasicOption = $authBasic->username;
+            if (true === isset($authBasic->password)) {
+                $authBasicOption = ':' . $authBasic->password;
             }
 
             $options['auth_basic'] = $authBasicOption;

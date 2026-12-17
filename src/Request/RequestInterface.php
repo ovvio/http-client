@@ -80,6 +80,25 @@ interface RequestInterface
     public function getRawBody(): ?string;
 
     /**
+     * If true, the certificate sent by other servers is verified to ensure that their common name matches the host
+     * included in the URL. This is usually combined with verify_peer to also verify the certificate authenticity.
+     *
+     * @return null|bool
+     */
+    #[\NoDiscard]
+    public function verifyHost(): ?bool;
+
+    /**
+     * If true, the certificate sent by other servers when negotiating a TLS connection is verified for authenticity.
+     * Authenticating the certificate is not enough to be sure about the server, so you should combine this with the
+     * verify_host option.
+     *
+     * @return null|bool
+     */
+    #[\NoDiscard]
+    public function verifyPeer(): ?bool;
+
+    /**
      * The path of the certificate authority file that contains one or more certificates used to verify the other
      * servers' certificates.
      *
@@ -101,10 +120,10 @@ interface RequestInterface
      * The username and password used to create the Authorization HTTP header used in HTTP Basic authentication.
      * The value of this option must follow the format username:password.
      *
-     * @return null|array{username:string, password?: string}
+     * @return null|RequestBasicAuth
      */
     #[\NoDiscard]
-    public function getAuthBasic(): ?array;
+    public function getAuthBasic(): ?RequestBasicAuth;
 
     /**
      * Is it JSON?
