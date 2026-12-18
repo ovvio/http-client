@@ -3,7 +3,9 @@
     "description": "Provides powerful methods to fetch HTTP resources synchronously or asynchronously",
     "license": "proprietary",
     "type": "library",
-    "keywords": ["http"],
+    "keywords": [
+        "http"
+    ],
     "homepage": "https://ovvio.pro",
     "authors": [
         {
@@ -15,10 +17,16 @@
     "prefer-stable": true,
     "minimum-stability": "dev",
     "require": {
-        "php": ">=8.5",
-        "symfony/http-client": "^8.1"
+        "php": ">=8.5.12",
+        "symfony/http-client": "*"
     },
     "autoload": {
-        "psr-4": { "Ovvio\\Component\\Http\\HttpClient\\": "src/" }
+        "psr-4": {
+            "Ovvio\\Component\\Http\\HttpClient\\": "src/"
+        }
+    },
+    "extra": {
+        "allow-contrib": false,
+        "require": "^8.2"
     }
 }
